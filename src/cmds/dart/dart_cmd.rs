@@ -4,6 +4,7 @@ use crate::cmds::dart::flutter_cmd::{
     has_json_reporter, run_with_toml_filter, summarize_dart_analyze, summarize_flutter_test,
 };
 use crate::core::runner;
+use crate::core::shell::display_args;
 use anyhow::Result;
 use std::process::Command;
 
@@ -29,7 +30,7 @@ fn run_test(args: &[String], _verbose: u8) -> Result<i32> {
     runner::run_filtered(
         cmd,
         "dart-test",
-        &format!("dart test {}", args.join(" ")),
+        &format!("dart test {}", display_args(args)),
         summarize_flutter_test,
         runner::RunOptions::with_tee("dart-test"),
     )
@@ -39,12 +40,12 @@ fn run_analyze(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("dart");
     cmd.arg("analyze").args(args);
     if verbose > 0 {
-        eprintln!("Running: dart analyze {}", args.join(" "));
+        eprintln!("Running: dart analyze {}", display_args(args));
     }
     runner::run_filtered(
         cmd,
         "dart-analyze",
-        &format!("dart analyze {}", args.join(" ")),
+        &format!("dart analyze {}", display_args(args)),
         summarize_dart_analyze,
         runner::RunOptions::with_tee("dart-analyze"),
     )
@@ -54,12 +55,12 @@ fn run_format(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("dart");
     cmd.arg("format").args(args);
     if verbose > 0 {
-        eprintln!("Running: dart format {}", args.join(" "));
+        eprintln!("Running: dart format {}", display_args(args));
     }
     runner::run_filtered(
         cmd,
         "dart-format",
-        &format!("dart format {}", args.join(" ")),
+        &format!("dart format {}", display_args(args)),
         summarize_dart_format,
         runner::RunOptions::with_tee("dart-format"),
     )

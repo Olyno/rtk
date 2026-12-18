@@ -1,6 +1,10 @@
 //! Filters Flutter command output for analyzer and test runs.
 
-use crate::core::{runner, tee, toml_filter, tracking, utils};
+use crate::core::{
+    runner,
+    shell::{display_args, display_command},
+    tee, toml_filter, tracking, utils,
+};
 use anyhow::Result;
 use std::process::{Command, Stdio};
 
@@ -29,12 +33,11 @@ pub(crate) fn has_json_reporter(args: &[String]) -> bool {
         {
             return true;
         }
-        if lower == "--reporter" {
-            if let Some(next) = args.get(i + 1) {
-                if next.to_lowercase().contains("json") {
-                    return true;
-                }
-            }
+        if lower == "--reporter"
+            && let Some(next) = args.get(i + 1)
+            && next.to_lowercase().contains("json")
+        {
+            return true;
         }
     }
     false
@@ -49,7 +52,7 @@ pub(crate) fn run_with_toml_filter(
     verbose: u8,
 ) -> Option<Result<i32>> {
     // Machine-readable JSON reporters must not be line-filtered.
-    if has_json_reporter(args) {
+    if has_json_reporter(args) || toml_filter::toml_disabled() {
         return None;
     }
 
@@ -57,6 +60,10 @@ pub(crate) fn run_with_toml_filter(
         .chain(args.iter().map(|s| s.as_str()))
         .collect::<Vec<_>>()
         .join(" ");
+    let tracked_command = std::iter::once(tool)
+        .chain(args.iter().map(|s| s.as_str()))
+        .collect::<Vec<_>>();
+    let tracked_command = display_command(&tracked_command);
     let filter = toml_filter::find_matching_filter(&full_command)?;
 
     if verbose > 0 {
@@ -98,8 +105,8 @@ pub(crate) fn run_with_toml_filter(
             let filtered = toml_filter::apply_filter(filter, &combined_raw);
             let shown = runner::emit_guarded(&filtered, tee_hint.as_deref(), &combined_raw);
             timer.track(
-                &full_command,
-                &format!("rtk:toml {}", full_command),
+                &tracked_command,
+                &format!("rtk:toml {}", tracked_command),
                 &combined_raw,
                 &shown,
             );
@@ -116,12 +123,12 @@ fn run_test(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("flutter");
     cmd.arg("test").args(args);
     if verbose > 0 {
-        eprintln!("Running: flutter test {}", args.join(" "));
+        eprintln!("Running: flutter test {}", display_args(args));
     }
     runner::run_filtered(
         cmd,
         "flutter",
-        &format!("flutter test {}", args.join(" ")),
+        &format!("flutter test {}", display_args(args)),
         summarize_flutter_test,
         runner::RunOptions::with_tee("flutter-test"),
     )
@@ -131,12 +138,12 @@ fn run_analyze(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("flutter");
     cmd.arg("analyze").args(args);
     if verbose > 0 {
-        eprintln!("Running: flutter analyze {}", args.join(" "));
+        eprintln!("Running: flutter analyze {}", display_args(args));
     }
     runner::run_filtered(
         cmd,
         "flutter",
-        &format!("flutter analyze {}", args.join(" ")),
+        &format!("flutter analyze {}", display_args(args)),
         summarize_dart_analyze,
         runner::RunOptions::with_tee("flutter-analyze"),
     )
