@@ -1,6 +1,7 @@
 //! Filters Mix command output for ExUnit, formatter, and compile runs.
 
 use crate::core::runner;
+use crate::core::shell::display_args;
 use anyhow::Result;
 use std::process::Command;
 
@@ -18,12 +19,12 @@ fn run_test(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("mix");
     cmd.arg("test").args(args);
     if verbose > 0 {
-        eprintln!("Running: mix test {}", args.join(" "));
+        eprintln!("Running: mix test {}", display_args(args));
     }
     runner::run_filtered_with_exit(
         cmd,
         "mix",
-        &format!("test {}", args.join(" ")),
+        &format!("test {}", display_args(args)),
         summarize_mix_test,
         runner::RunOptions::with_tee("mix-test"),
     )
@@ -33,12 +34,12 @@ fn run_format(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("mix");
     cmd.arg("format").args(args);
     if verbose > 0 {
-        eprintln!("Running: mix format {}", args.join(" "));
+        eprintln!("Running: mix format {}", display_args(args));
     }
     runner::run_filtered_with_exit(
         cmd,
         "mix",
-        &format!("format {}", args.join(" ")),
+        &format!("format {}", display_args(args)),
         summarize_mix_format,
         runner::RunOptions::with_tee("mix-format"),
     )
@@ -48,12 +49,12 @@ fn run_compile(args: &[String], verbose: u8) -> Result<i32> {
     let mut cmd = Command::new("mix");
     cmd.arg("compile").args(args);
     if verbose > 0 {
-        eprintln!("Running: mix compile {}", args.join(" "));
+        eprintln!("Running: mix compile {}", display_args(args));
     }
     runner::run_filtered_with_exit(
         cmd,
         "mix",
-        &format!("compile {}", args.join(" ")),
+        &format!("compile {}", display_args(args)),
         summarize_mix_compile,
         runner::RunOptions::with_tee("mix-compile"),
     )
