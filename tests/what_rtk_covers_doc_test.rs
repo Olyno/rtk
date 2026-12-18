@@ -180,7 +180,6 @@ const UNDOCUMENTED: &[&str] = &[
     "lint",
     "liquibase",
     "markdownlint",
-    "mix",
     "mvn",
     "mvnd",
     "npm",

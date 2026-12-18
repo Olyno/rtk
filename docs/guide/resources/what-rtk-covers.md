@@ -88,6 +88,19 @@ listing into `head`, `tail`, or `cat`.
 | `golangci-lint run` | Violations grouped by file |
 | `go build` | Errors only |
 
+## Dart / Flutter / Elixir
+
+| Command | What changes |
+|---------|--------------|
+| `dart test` | Failures only |
+| `dart analyze` | Errors and warnings only |
+| `dart format` | Changed files and summary |
+| `flutter test` | Failures only |
+| `flutter analyze` | Errors and warnings only |
+| `mix test` | ExUnit failures only |
+| `mix compile` | Errors and warnings only |
+| `mix format` | Changed files only |
+
 ## Ruby
 
 | Command | What changes |
@@ -145,6 +158,7 @@ listing into `head`, `tail`, or `cat`.
 | `curl` | Response body only, headers stripped |
 | `helm list` | Release name, namespace, status, and chart columns |
 | `terraform plan` | Planned changes summary, resource diffs condensed |
+| `nix search` | One line per package; first 20 shown, the rest counted (a lower bound when nix fails or the output nears 10 MiB) with a recall hint; stderr forwarded (whole on failure or when short); a search with `--json`, `-v`/`--verbose`, `--debug`, `--debugger`, `--log-format` or `--trace-function-calls`, and other `nix` commands, pass through |
 
 ## Global flags
 
@@ -170,7 +184,7 @@ rtk bypass cargo run      # runs cargo run, tracks usage, no filtering
 To check whether any command will be rewritten before running it:
 
 ```bash
-rtk rewrite "<command>"   # prints the rewritten command, or exits 1 if left alone
+rtk rewrite -- "<command>"   # prints the rewritten command, or exits 1 if left alone
 ```
 
 To check which commands were missed opportunities: `rtk discover`.
